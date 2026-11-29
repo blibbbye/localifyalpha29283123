@@ -1058,7 +1058,7 @@ button.circle{
         <input id="globalSearch" type="search" placeholder="Search your local music..." />
       </div>
       <div class="topSpacer"></div>
-      <button class="secondary btnIcon" id="quickAdd"><span class="iconInline"><svg class="svgIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>Add songs</span></button>
+      <button class="secondary btnIcon" id="quickAdd" title="Install Localify Desktop"><span class="iconInline"><svg class="svgIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg></span><span>Install app</span></button>
       <button class="profileTopBtn" id="profileBtn" title="Profile" aria-label="Open profile"><span id="profileGlyph"><svg class="svgIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6"/></svg></span></button>
       <div class="profileMenu" id="profileMenu" aria-hidden="true"></div>
       <a class="discordServerBtn" id="discordServerBtn" href="https://discord.gg/Z2K7xj7aP6" target="_blank" rel="noopener noreferrer" title="Join the Localify Discord server" aria-label="Join the Localify Discord server"><svg class="svgIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 5.2A18.4 18.4 0 0 0 15.2 3.8l-.6 1.2a16.8 16.8 0 0 0-5.2 0l-.6-1.2a18.4 18.4 0 0 0-4.5 1.4C1.5 9.4.7 13.5 1.1 17.5a18.5 18.5 0 0 0 5.6 2.8l1.2-1.9-1.8-.9.4-.3a13.2 13.2 0 0 0 11 0l.4.3-1.8.9 1.2 1.9a18.5 18.5 0 0 0 5.6-2.8c.5-4.7-.8-8.8-3.2-12.3ZM8.8 14.7c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg></a>
@@ -5973,7 +5973,13 @@ function submitGlobalSearch(){
       submitGlobalSearch();
     }
   });
-  $("#quickAdd").onclick=()=>{unlockPersistentStorage();pickFiles({})};$("#profileBtn").onclick=e=>{e.preventDefault();e.stopPropagation();toggleProfileMenu()};$("#mobileTools").onclick=openMobileTools;$("#importBtn").onclick=()=>pickFiles({});$("#folderBtn").onclick=pickFolder;$("#presetBtn").onclick=openPresetsMenu;$("#deleteLibraryBtn").onclick=openDeleteLibraryWarning;$("#filePicker").onchange=e=>addFiles([...e.target.files],importContext);$("#bundlePicker").onchange=e=>{const f=e.target.files[0];if(f)importPresetFile(f,pendingExpectedPresetKind)};
+  function openInstallAppDialog(){
+    const existing=$("#installAppDialog");if(existing){existing.remove();return}
+    const modal=document.createElement("div");modal.id="installAppDialog";modal.className="modalOverlay";
+    modal.innerHTML='<div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="installAppTitle"><button class="modalClose" aria-label="Close">×</button><h2 id="installAppTitle">Localify Desktop</h2><p class="subtle">The Windows desktop app is in development. It will include native file handling, built-in Discord status, and Windows installer and portable ZIP downloads.</p><div class="modalActions"><button class="primary" id="installAppClose">Got it</button></div></div>';
+    document.body.appendChild(modal);const close=()=>modal.remove();modal.querySelector(".modalClose").onclick=close;modal.querySelector("#installAppClose").onclick=close;modal.addEventListener("click",e=>{if(e.target===modal)close()});
+  }
+  $("#quickAdd").onclick=()=>{openInstallAppDialog()};$("#profileBtn").onclick=e=>{e.preventDefault();e.stopPropagation();toggleProfileMenu()};$("#mobileTools").onclick=openMobileTools;$("#importBtn").onclick=()=>pickFiles({});$("#folderBtn").onclick=pickFolder;$("#presetBtn").onclick=openPresetsMenu;$("#deleteLibraryBtn").onclick=openDeleteLibraryWarning;$("#filePicker").onchange=e=>addFiles([...e.target.files],importContext);$("#bundlePicker").onchange=e=>{const f=e.target.files[0];if(f)importPresetFile(f,pendingExpectedPresetKind)};
   $$("#nav button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
   $("#playPause").onclick=toggleCurrentPlayback;
   $("#nowPanelToggle").onclick=()=>setNowSidebar(!document.querySelector(".app")?.classList.contains("nowPanelOpen"));
