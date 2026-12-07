@@ -3143,6 +3143,7 @@ button.circle{
     }
     function showArtwork(){if(artworkFrame)cancelAnimationFrame(artworkFrame);artworkFrame=0;try{if(artworkAnalyser&&audioSource)audioSource.disconnect(artworkAnalyser)}catch{}try{artworkAnalyser?.disconnect()}catch{}try{artworkSilentGain?.disconnect()}catch{}artworkAnalyser=null;artworkSilentGain=null;artworkMode="cover";main.innerHTML='<div class="laCover">'+(cover?'<img src="'+esc(cover)+'" alt="Album cover">':'<div style="height:100%;display:grid;place-items:center;font-size:72px">♫</div>')+'</div>';artBtn.classList.add("laActive");visBtn.classList.remove("laActive");styleSelect.hidden=true}
     function showVisualizer(){
+      if(artworkFrame)cancelAnimationFrame(artworkFrame);artworkFrame=0;try{if(artworkAnalyser&&audioSource)audioSource.disconnect(artworkAnalyser)}catch{}try{artworkAnalyser?.disconnect()}catch{}try{artworkSilentGain?.disconnect()}catch{}artworkAnalyser=null;artworkSilentGain=null;
       artworkMode="visualizer";artBtn.classList.remove("laActive");visBtn.classList.add("laActive");styleSelect.hidden=false;
       main.innerHTML=(cover?'<img class="laBackdrop" src="'+esc(cover)+'" alt="">':"")+'<canvas class="laCanvas" id="laCanvas"></canvas>';
       const canvas=stage.querySelector("#laCanvas"),ctx=canvas.getContext("2d");
