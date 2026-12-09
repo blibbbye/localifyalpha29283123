@@ -1022,7 +1022,22 @@ button.circle{
  .presetActionGrid .presetAction strong,.presetActionGrid .presetAction span:not(.presetActionIcon),
  .presetQuickGrid button>span{display:none}
 }
-</style></head>
+</style><style id="now-playing-overflow-fix">
+/* Keep long metadata inside the Now Playing sidebar instead of widening the app. */
+.nowSidebar{min-width:0;max-width:100%;overflow-x:hidden;overscroll-behavior-x:contain}
+.nowSidebarInner,.nowSidebarInner>*{min-width:0;max-width:100%}
+.nowSidebarHead,.nowSidebarSong,.nowSidebarArtist,.nowSidebarMeta,.nowSidebarMetaBox,.nowSidebarLyricsLink{min-width:0;max-width:100%}
+.nowSidebarSong{flex-wrap:wrap}
+.nowSidebarSongTitle{flex:1 1 0;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.nowSidebarArtist{overflow-wrap:anywhere;word-break:break-word}
+.nowSidebarMeta{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nowSidebarMetaBox{overflow:hidden}
+.nowSidebarMetaBox span{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.nowSidebarMetaBox span a{overflow-wrap:anywhere;word-break:break-word}
+.nowSidebarLyrics{width:100%;min-width:0;max-width:100%;overflow-x:hidden;overflow-wrap:anywhere;word-break:break-word}
+.nowSidebarLyricsLink span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+</style>
+</head>
 <body>
 <div class="app">
   <aside>
