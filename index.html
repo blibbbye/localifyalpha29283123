@@ -2229,7 +2229,7 @@ button.circle{
     const items=sortCatalogItems("playlists",state.playlists,p=>p.name);
     const body=items.length?localifyPagedHtml(items,playlistCard,"playlists",catalogModeClass("playlists",mode)):empty("Make your first playlist","Create a playlist, then add tracks from the song menus or playlist page.");
     $("#content").innerHTML='<div class="sectionHead"><div><h2 class="viewTitle">Playlists</h2><div class="subtle">Ur local playlist to save songs to.</div></div><div class="sectionHeadActions">'+'<button class="primary iconOnlyCreate" id="newPlaylist" title="New playlist" aria-label="New playlist">'+uiIcon("plus")+'</button>'+viewModeToolbar("playlists",mode)+'</div></div>'+body;
-    $("#newPlaylist").onclick=()=>editPlaylist(null);$(".playlist-open").forEach(e=>{const open=()=>showPlaylist(e.dataset.id);e.addEventListener("click",open);e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();open()}})});
+    $("#newPlaylist").onclick=()=>editPlaylist(null);$$(".playlist-open").forEach(e=>{const open=()=>showPlaylist(e.dataset.id);e.addEventListener("click",open);e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();open()}})});
   }
   function renderFolders(){
     const folders=sortCatalogItems("folders",state.folders||[],f=>f.name);
