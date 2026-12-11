@@ -734,7 +734,7 @@ main{min-width:0;min-height:0}
     .localifyDragOver{outline:2px solid rgba(125,211,252,.78);outline-offset:-2px;background-color:rgba(125,211,252,.08)!important}
   /* Global button centering rule removed; alignment is handled by each button class. */
   </style>
-<style id="exportImageStyles">.exportImagePreview{max-height:68vh;overflow:auto;border:1px solid #252e38;border-radius:16px;background:#090d11;padding:10px}.exportImagePreview img{display:block;width:100%;height:auto;border-radius:10px}#downloadExportImage{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}</style>  <style id="localifyViewModes">
+<style id="exportImageStyles">.exportImagePreview{max-height:68vh;overflow:auto;border:1px solid #252e38;border-radius:16px;background:#090d11;padding:10px}.exportImagePreview img{display:block;width:100%;height:auto;border-radius:10px}#downloadExportImage{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}</style>  <style id="localifyCatalogMenus">.viewModeBar,.catalogSortWrap{position:relative;display:inline-flex;align-items:center}.viewModeCycleBtn{width:36px;min-width:36px;height:36px;padding:0;border-radius:10px}.viewModeCycleLabel,.viewModeCycleChevron{display:none!important}.viewModeCycleIcon{font-size:17px}.catalogMenuTrigger{width:36px;height:36px;display:inline-grid;place-items:center;border:1px solid #2a323c;border-radius:10px;background:#11161b;color:#cbd5df;cursor:pointer}.catalogPopup{display:none;position:absolute;right:0;top:calc(100% + 7px);z-index:500;min-width:176px;padding:6px;border:1px solid #343e49;border-radius:12px;background:#151b22;box-shadow:0 16px 38px rgba(0,0,0,.5)}.catalogPopup.open{display:grid;gap:3px}.catalogPopup button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#dce3eb;text-align:left;font-size:12px;font-weight:750;cursor:pointer}.catalogPopup button:hover,.catalogPopup button.active{background:#28323e;color:#fff}.catalogPopup .menuCheck{color:var(--accent);font-weight:1000}.sectionHeadActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}</style><style id="localifyViewModes">
     .viewModeBar{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #252c35;border-radius:11px;background:#101419;flex:none}
         .viewModeCycleBtn{height:34px;min-width:108px;padding:0 9px;border:1px solid #2a323c;border-radius:9px;background:#11161b;color:#aab4c0;font-size:11px;font-weight:950;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;cursor:pointer;transition:.14s}
     .viewModeCycleBtn:hover{background:#181e25;color:#fff;border-color:#404a57}
@@ -2003,42 +2003,17 @@ button.circle{
   const LOCALIFY_VIEW_MODES={large:"Large",medium:"Medium",small:"Small",list:"List",none:"No icons"};
   function normalizeViewMode(mode){return Object.prototype.hasOwnProperty.call(LOCALIFY_VIEW_MODES,mode)?mode:"large"}
   function catalogModeClass(kind,mode){return "catalogGrid catalog-"+kind+" mode-"+normalizeViewMode(mode)}
-  function viewModeToolbar(kind,mode){
-    const m=normalizeViewMode(mode);
-    const order=["large","medium","small","list","none"];
-    const next=order[(order.indexOf(m)+1)%order.length];
-    const icons={large:"▦",medium:"▦",small:"▪▪",list:"☰",none:"—"};
-    const label=LOCALIFY_VIEW_MODES[m],nextLabel=LOCALIFY_VIEW_MODES[next];
-    return '<div class="viewModeBar" role="toolbar" aria-label="View layout"><button type="button" class="viewModeCycleBtn" data-localify-cycle-viewmode="'+esc(kind)+'" title="Switch to '+esc(nextLabel)+' view" aria-label="Switch to '+esc(nextLabel)+' view"><span class="viewModeCycleIcon">'+icons[m]+'</span><span class="viewModeCycleLabel">'+esc(label)+'</span><span class="viewModeCycleChevron">›</span></button></div>'
-  }
+  function viewModeToolbar(kind,mode){const m=normalizeViewMode(mode),labels={large:"Big",medium:"Medium",small:"Small",list:"List",none:"No icons"},icons={large:"▦",medium:"▤",small:"▪",list:"☰",none:"—"};return '<div class="viewModeBar"><button type="button" class="viewModeCycleBtn" data-localify-open-viewmode="'+esc(kind)+'" title="Layout" aria-label="Choose layout" aria-expanded="false"><span class="viewModeCycleIcon">'+icons[m]+'</span></button><div class="catalogPopup" data-viewmode-menu="'+esc(kind)+'" role="menu">'+Object.keys(labels).map(key=>'<button type="button" role="menuitemradio" aria-checked="'+(m===key)+'" data-localify-set-viewmode="'+esc(kind)+'" data-mode="'+key+'" class="'+(m===key?'active':'')+'"><span>'+labels[key]+'</span><span class="menuCheck">'+(m===key?'✓':'')+'</span></button>').join("")+'</div></div>'}
   function setLocalifyViewMode(kind,mode){state.viewModes=state.viewModes||{};state.viewModes[kind]=normalizeViewMode(mode);autoSave();renderCurrentViewWithoutScroll()}
-  document.addEventListener("click",e=>{const b=e.target.closest?.("[data-localify-cycle-viewmode]");if(!b)return;const kind=b.getAttribute("data-localify-cycle-viewmode"),order=["large","medium","small","list","none"],m=normalizeViewMode(state.viewModes?.[kind]||"large"),next=order[(order.indexOf(m)+1)%order.length];setLocalifyViewMode(kind,next)});
+  document.addEventListener("click",e=>{const trigger=e.target.closest?.("[data-localify-open-viewmode],[data-catalog-sort-open]");if(trigger){const kind=trigger.dataset.localifyOpenViewmode||trigger.dataset.catalogSortOpen,menu=document.querySelector(trigger.dataset.localifyOpenViewmode?'[data-viewmode-menu="'+kind+'"]':'[data-catalog-sort-menu="'+kind+'"]'),open=!menu?.classList.contains("open");$(".catalogPopup.open").forEach(m=>m.classList.remove("open"));$("[data-localify-open-viewmode],[data-catalog-sort-open]").forEach(x=>x.setAttribute("aria-expanded","false"));if(menu&&open){menu.classList.add("open");trigger.setAttribute("aria-expanded","true")}return}const view=e.target.closest?.("[data-localify-set-viewmode]");if(view){setLocalifyViewMode(view.dataset.localifySetViewmode,view.dataset.mode);return}const sort=e.target.closest?.("[data-catalog-sort-set]");if(sort){cycleCatalogSort(sort.dataset.catalogSortSet,sort.dataset.sort);return}if(!e.target.closest?.(".viewModeBar,.catalogSortWrap")){$(".catalogPopup.open").forEach(m=>m.classList.remove("open"));$("[data-localify-open-viewmode],[data-catalog-sort-open]").forEach(x=>x.setAttribute("aria-expanded","false"))}});
 
-  function getCatalogSort(kind){
-    state.catalogSorts=Object.assign({albums:"asc",artists:"asc",playlists:"asc",folders:"asc",songs:"asc"},state.catalogSorts||{});
-    return state.catalogSorts[kind]==="desc"?"desc":"asc";
-  }
-  function sortCatalogItems(kind,items,labelGetter){
-    const dir=getCatalogSort(kind)==="desc"?-1:1;
-    return [...(items||[])].sort((a,b)=>{
-      const av=String(labelGetter(a)||"").trim(),bv=String(labelGetter(b)||"").trim();
-      return av.localeCompare(bv,undefined,{numeric:true,sensitivity:"base"})*dir;
-    });
-  }
-  function catalogSortButton(kind){
-    const dir=getCatalogSort(kind),down=dir==="desc";
-    return '<button type="button" class="catalogSortBtn '+(down?"active":"")+'" data-catalog-sort="'+esc(kind)+'" title="'+esc(down?"Sort A–Z":"Sort Z–A")+'" aria-label="'+esc(down?"Sort A–Z":"Sort Z–A")+'"><span class="sortArrow">'+(down?"↓":"↑")+'</span><span>'+(down?"Z–A":"A–Z")+'</span></button>';
-  }
-  function cycleCatalogSort(kind){
-    state.catalogSorts=state.catalogSorts||{};
-    const next=getCatalogSort(kind)==="asc"?"desc":"asc";
-    state.catalogSorts[kind]=next;
-    if(kind==="songs"){state.trackSorts=state.trackSorts||{};state.trackSorts.library={key:"title",dir:next};}
-    autoSave();
-    renderCurrentViewWithoutScroll();
-  }
-  document.addEventListener("click",e=>{const b=e.target.closest?.("[data-catalog-sort]");if(!b)return;cycleCatalogSort(b.getAttribute("data-catalog-sort"))});
-
+  const CATALOG_SORT_OPTIONS=[["az","A–Z"],["za","Z–A"],["songsDesc","Most songs"],["songsAsc","Least songs"],["playedDesc","Most listened"],["playedAsc","Least listened"]];
+  function getCatalogSort(kind){state.catalogSorts=Object.assign({albums:"az",artists:"az",playlists:"az",folders:"az"},state.catalogSorts||{});const v=state.catalogSorts[kind];return v==="asc"?"az":v==="desc"?"za":CATALOG_SORT_OPTIONS.some(x=>x[0]===v)?v:"az"}
+  function catalogItemSongCount(kind,item){if(kind==="artists")return state.tracks.filter(t=>artistIdsForTrack(t).includes(item.id)).length;if(kind==="albums")return state.tracks.filter(t=>t.albumId===item.id||(!t.albumId&&String(t.album||"").toLocaleLowerCase()===String(item.title||"").toLocaleLowerCase())).length;if(kind==="playlists")return (item.trackIds||[]).length;if(kind==="folders")return folderItems(item).length;return 0}
+  function catalogItemPlayCount(kind,item){const plays=state.analytics?.plays||{};let ids=[];if(kind==="artists")ids=state.tracks.filter(t=>artistIdsForTrack(t).includes(item.id)).map(t=>t.id);else if(kind==="albums")ids=state.tracks.filter(t=>t.albumId===item.id||(!t.albumId&&String(t.album||"").toLocaleLowerCase()===String(item.title||"").toLocaleLowerCase())).map(t=>t.id);else if(kind==="playlists")ids=item.trackIds||[];else if(kind==="folders")ids=folderItems(item).filter(x=>x.type==="song").map(x=>x.id);return ids.reduce((n,id)=>n+(Number(plays[id])||0),0)}
+  function sortCatalogItems(kind,items,labelGetter){const mode=getCatalogSort(kind);return [...(items||[])].sort((a,b)=>{if(mode==="az"||mode==="za")return String(labelGetter(a)||"").trim().localeCompare(String(labelGetter(b)||"").trim(),undefined,{numeric:true,sensitivity:"base"})*(mode==="za"?-1:1);const metric=mode.startsWith("songs")?catalogItemSongCount:catalogItemPlayCount,dir=mode.endsWith("Desc")?-1:1,diff=metric(kind,a)-metric(kind,b);return diff===0?String(labelGetter(a)||"").localeCompare(String(labelGetter(b)||""),undefined,{numeric:true,sensitivity:"base"}):diff*dir})}
+  function catalogSortButton(kind){const current=getCatalogSort(kind);return '<div class="catalogSortWrap"><button type="button" class="catalogMenuTrigger" data-catalog-sort-open="'+esc(kind)+'" title="Sort" aria-label="Sort" aria-expanded="false">↕</button><div class="catalogPopup" data-catalog-sort-menu="'+esc(kind)+'" role="menu">'+CATALOG_SORT_OPTIONS.map(([value,name])=>'<button type="button" role="menuitemradio" aria-checked="'+(current===value)+'" data-catalog-sort-set="'+esc(kind)+'" data-sort="'+value+'" class="'+(current===value?'active':'')+'"><span>'+name+'</span><span class="menuCheck">'+(current===value?'✓':'')+'</span></button>').join("")+'</div></div>'}
+  function cycleCatalogSort(kind,mode){state.catalogSorts=state.catalogSorts||{};state.catalogSorts[kind]=mode||"az";autoSave();renderCurrentViewWithoutScroll()}
   function folderById(id){return (state.folders||[]).find(f=>f.id===id)||null}
   function folderItemKey(type,id){return type+":"+id}
   function folderItems(folder){return (folder?.items||[]).filter(x=>x&&x.type&&x.id).filter(x=>x.type==="song"?!!trackById(x.id):x.type==="album"?!!albumById(x.id):x.type==="artist"?!!artistById(x.id):x.type==="playlist"?!!playlistById(x.id):false)}
@@ -2058,189 +2033,11 @@ button.circle{
     return '<div class="folderCard" data-folder-id="'+esc(folder.id)+'"><div class="folderPreview">'+cells.map(x=>x?folderPreviewHtml(x):'<div class="folderPreviewItem">'+uiIcon("folder")+'</div>').join("")+'</div><div class="folderIconBadge">'+uiIcon("folder")+'</div><div class="folderTitle">'+esc(folder.name||"Folder")+'</div><div class="folderSub">'+items.length+' '+(items.length===1?"item":"items")+'</div></div>';
   }
   function renderFolders(){
-    const folders=state.folders||[];
-    $("#content").innerHTML='<div class="sectionHead"><div><h2 class="viewTitle">Folders</h2><div class="subtle">Organize albums, songs, artists and playlists into folders.</div></div><button class="primary iconOnlyCreate" id="newFolder" type="button" title="Create folder" aria-label="Create folder">'+uiIcon("plus")+'</button></div>'+(folders.length?'<div class="folderGrid">'+folders.map(folderCard).join("")+'</div>':empty("No folders yet","Create a folder and add anything from your Localify library."));
-    $("#newFolder").onclick=()=>openFolderEditor();
-    $$(".folderCard").forEach(el=>el.onclick=()=>showFolder(el.dataset.folderId));
-  }
-  async function deleteFolder(id){
-    const f=folderById(id);if(!f)return;
-    if(!confirm(`Delete folder "${f.name}"? The albums, songs, artists and playlists inside it will stay in your library.`))return;
-    state.folders=(state.folders||[]).filter(x=>x.id!==id);
-    if(state.detail?.type==="folder"&&state.detail.id===id)state.detail=null;
-    await save(true);
-    closeModal(true);
-    setView("folders");
-    toast("Folder deleted. Its contents were kept in your library.");
-  }
-
-  function openFolderEditor(id){
-    const f=id?folderById(id):null;
-    setModal('<div class="modalHead"><h2>'+(f?"Edit folder":"Create folder")+'</h2><button class="circle iconOnly" id="closeFolderEditor" title="Close" aria-label="Close">'+uiIcon("close")+'</button></div><div class="field"><label>Folder name</label><input id="folderNameInput" maxlength="80" value="'+esc(f?.name||"")+'" placeholder="e.g. Ye unreleased"></div><div class="modalFoot">'+(f?'<button class="dangerBtn" id="deleteFolderFromEditor">'+uiIcon("trash")+' Delete folder</button>':'')+'<button class="secondary" id="cancelFolderEditor">Cancel</button><button class="primary" id="saveFolderEditor">Save</button></div>');
-    $("#closeFolderEditor").onclick=()=>closeModal(true);
-    $("#cancelFolderEditor").onclick=()=>closeModal(true);
-    if(f)$("#deleteFolderFromEditor").onclick=()=>deleteFolder(f.id);
-    $("#saveFolderEditor").onclick=async()=>{const n=$("#folderNameInput").value.trim();if(!n){toast("Give the folder a name first.");return}if(f)f.name=n;else state.folders.push({id:uid(),name:n,items:[],createdAt:Date.now()});await save();closeModal(true);if(f)showFolder(f.id);else render()};
-    $("#folderNameInput").focus();
-  }
-
-  function openFolderItemPicker(folderId){
-    const f=folderById(folderId);if(!f)return;
-    const chosen=new Set(folderItems(f).map(x=>folderItemKey(x.type,x.id)));
-    const groups=[
-      ["Albums",state.albums,"album",x=>x.title,x=>artistNamesForAlbum(x).join(", ")],
-      ["Songs",state.tracks,"song",x=>displayTrackTitle(x,true),x=>artistName(x)+" • "+albumName(x)],
-      ["Artists",state.artists,"artist",x=>artistDisplayName(x),x=>"Artist"],
-      ["Playlists",state.playlists,"playlist",x=>x.name,x=>(x.trackIds||[]).length+" songs"]
-    ].filter(g=>g[1].length);
-    const body=groups.map(g=>'<div class="folderPickerSection"><div class="folderPickerTitle">'+g[0]+'</div>'+g[1].map(x=>{const key=folderItemKey(g[2],x.id);return '<label class="folderPickerItem"><input class="folderItemCheck" type="checkbox" value="'+esc(key)+'" '+(chosen.has(key)?"checked":"")+'><span class="folderPickerItemText"><strong>'+esc(g[3](x))+'</strong><span>'+esc(g[4](x))+'</span></span></label>'}).join("")+'</div>').join("");
-    setModal('<div class="modalHead"><h2>Add items to '+esc(f.name)+'</h2><button class="circle iconOnly" id="closeFolderPicker" title="Close" aria-label="Close">'+uiIcon("close")+'</button></div><div class="help">Select albums, songs, artists or playlists for this folder.</div><div class="folderPicker">'+(body||'<div class="empty">Your library is empty. Add music first.</div>')+'</div><div class="modalFoot"><button class="secondary" id="cancelFolderPicker">Cancel</button><button class="primary" id="saveFolderItems">Save folder</button></div>',{large:true});
-    $("#closeFolderPicker").onclick=()=>closeModal(true);$("#cancelFolderPicker").onclick=()=>closeModal(true);
-    $("#saveFolderItems").onclick=async()=>{f.items=$$(".folderItemCheck:checked").map(el=>{const p=el.value.split(":");return {type:p[0],id:p.slice(1).join(":")}});await save();closeModal(true);showFolder(f.id)};
-  }
-  function showFolder(id){
-    const f=folderById(id);if(!f)return;
-    localifySetHash("folder/"+encodeURIComponent(id));state.currentView="folders";state.detail={type:"folder",id};state.selected=[];renderNav();
-    const items=folderItems(f),albums=items.filter(x=>x.type==="album"),songs=items.filter(x=>x.type==="song"),artists=items.filter(x=>x.type==="artist"),playlists=items.filter(x=>x.type==="playlist");
-    let html='<div class="sectionHead"><div><h2 class="viewTitle">'+esc(f.name)+'</h2><div class="subtle">'+items.length+' items</div></div><div class="sectionHeadActions folderDetailActions"><button class="secondary folderIconAction" id="folderDownload" title="Download folder" aria-label="Download folder">'+uiIcon("download")+'</button><button class="secondary folderIconAction" id="folderEdit" title="Edit folder" aria-label="Edit folder">'+uiIcon("edit")+'</button><button class="primary folderIconAction" id="folderAddItems" title="Add items" aria-label="Add items">'+uiIcon("plus")+'</button><button class="dangerBtn folderIconAction folderDeleteAction" id="folderDelete" title="Delete folder" aria-label="Delete folder">'+uiIcon("trash")+'</button></div></div>';
-    if(albums.length)html+='<div class="section"><div class="sectionHead"><h2>Albums</h2><span>'+albums.length+'</span></div><div class="grid folderAlbumOrder">'+albums.map(x=>albumCard(albumById(x.id))).join("")+'</div></div>';
-    if(songs.length)html+='<div class="section"><div class="sectionHead"><h2>Songs</h2><span>'+songs.length+'</span></div><div class="tableWrap">'+trackTable(songs.map(x=>trackById(x.id)).filter(Boolean),false,"folder:"+id,"title",true)+'</div></div>';
-    if(artists.length)html+='<div class="section"><div class="sectionHead"><h2>Artists</h2><span>'+artists.length+'</span></div><div class="viewGrid">'+artists.map(x=>artistCard(artistById(x.id))).join("")+'</div></div>';
-    if(playlists.length)html+='<div class="section"><div class="sectionHead"><h2>Playlists</h2><span>'+playlists.length+'</span></div><div class="viewGrid">'+playlists.map(x=>playlistCard(playlistById(x.id))).join("")+'</div></div>';
-    if(!items.length)html+=empty("Folder is empty","Add albums, songs, artists or playlists to this folder.");
-    $("#content").innerHTML=html;
-    $("#folderEdit").onclick=()=>openFolderEditor(f.id);
-    $("#folderDownload").onclick=()=>downloadFolderArchive(f.id);
-    $("#folderDelete").onclick=()=>deleteFolder(f.id);
-    $("#folderAddItems").onclick=()=>openFolderItemPicker(f.id);
-    bindAlbumCards();bindTrackTable();$$(".artist-open").forEach(e=>e.onclick=()=>showArtist(e.dataset.id));$$(".playlist-open").forEach(e=>e.onclick=()=>showPlaylist(e.dataset.id));
-    bindDragOrder($("#content"),".folderAlbumOrder .album-open",albums.map(x=>x.id),async order=>{reorderFolderType(f,"album",order);await save(true);showFolder(id)});
-    bindDragOrder($("#content"),"tbody .track-row",songs.map(x=>x.id),async order=>{reorderFolderType(f,"song",order);await save(true);showFolder(id)});
-    applyContextArtworkTheme();
-  }
-
-  function renderHome(){
-    const recent=state.recent.map(trackById).filter(Boolean).slice(0,8);
-    const albums=albumList().slice(0,8);
-    $("#content").innerHTML=`
-      <div class="hero">
-        <div class="heroCard">
-          <div class="heroKicker">LOCALIFY • Made by @blibbbye</div>
-          <h1>Your Music<br>Your Files</h1>
-          <div class="heroDesc">Localify, A local audio player website made by @blibbbye, Create albums and artists add songs with ur own files and enyoy.</div>
-          <div class="heroActions"><button class="primary" id="heroAdd">${uiIcon("plus")} Add songs</button><button class="secondary" id="heroFolder">${uiIcon("folder")} Add folder</button><button class="secondary" id="heroAlbum">${uiIcon("plus")} Create album</button><button class="secondary" id="heroArtist">${uiIcon("artist")} Create artist</button></div>
-        </div>
-        <div class="quickCard">
-          <div><div class="quickTitle">Your local library</div><div class="quickStat">${state.tracks.length}</div><div class="muted">${state.albums.length} albums • ${state.artists.length} artists • ${state.playlists.length} playlists</div></div>
-          <div class="dropzone" id="dropzone"><div>Drop audio files here to import</div><button class="secondary mobileFileButton" id="phoneFiles" type="button"><svg class="svgIcon" viewBox="0 0 24 24" aria-hidden="true" style="margin-right:7px"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 6h4M10 18h4"/></svg>Choose files from this device</button></div>
-        </div>
-      </div>
-      <div class="section"><div class="sectionHead"><h2>Recently played</h2><span>${recent.length?"Jump back in":"Nothing played yet"}</span></div>${recent.length?`<div class="grid">${recent.map(trackCard).join("")}</div>`:empty("No history yet","Play something and it will appear here.")}</div>
-      <div class="section"><div class="sectionHead"><h2>Your albums</h2><span>${albums.length} shown</span></div>${albums.length?`<div class="grid">${albums.map(albumCard).join("")}</div>`:empty("No albums yet","Create an album or import songs to build your catalog.")}</div>
-      <div class="section"><div class="creditsBox"><strong>Credits</strong><div class="subtle">Made by <b>@blibbbye</b> • People that helped with ideas: <b>@modmodroots, @currentsdropout</b>.</div></div></div>`;
-    $("#heroAdd").onclick=()=>pickFiles({});
-    $("#heroFolder").onclick=pickFolder;
-    $("#heroAlbum").onclick=()=>editAlbum(null);
-    $("#heroArtist").onclick=()=>editArtist(null);
-    const phoneFiles=$("#phoneFiles"); if(phoneFiles)phoneFiles.onclick=()=>pickFiles({});
-    setupDrop($("#dropzone")); bindCards();
-    bindAlbumCards();
-  }
-
-  function renderSearch(){
-    // Use the catalog index prepared by the normal app render instead of rebuilding
-    // every track, album and artist index each time the search query changes.
-    const q=state.search.trim().toLowerCase();
-    const catalog=__localifyCatalog();
-    const ft=q?catalog.searchTracks.filter(x=>x.text.includes(q)).map(x=>x.t):state.tracks;
-    const fa=q?catalog.searchAlbums.filter(x=>x.text.includes(q)).map(x=>x.a):state.albums;
-    const fr=q?catalog.searchArtists.filter(x=>x.text.includes(q)).map(x=>x.a):state.artists;
-    $("#content").innerHTML=`<div class="sectionHead"><h2 class="viewTitle">Search</h2><span>${q?`${ft.length} songs • ${fa.length} albums • ${fr.length} artists`:`Search your local catalog`}</span></div>
-      <div class="toolbar">${[["all","All"],["songs","Songs"],["albums","Albums"],["artists","Artists"]].map(([k,l])=>`<button class="${state.searchFilter===k?"active":""}" data-search-filter="${k}">${l}</button>`).join("")}</div>${searchResultsHtml(ft,fa,fr)}`;
-    $$('[data-search-filter]').forEach(b=>b.onclick=()=>{state.searchFilter=b.dataset.searchFilter;renderSearch()});
-    if(state.searchFilter==="songs"||state.searchFilter==="all")bindTrackTable();
-    bindAlbumCards();
-    $(".artist-open").forEach(e=>e.onclick=()=>showArtist(e.dataset.id));
-  }
-  function searchResultsHtml(ft,fa,fr){
-    const sections=[];
-    if(state.searchFilter==="all"||state.searchFilter==="songs")sections.push(`<div class="section"><div class="sectionHead"><h2>Songs</h2><span>${ft.length}</span></div>${ft.length?`<div class="tableWrap">${trackTable(ft)}</div>`:empty("No songs found","Try another search.")}</div>`);
-    if(state.searchFilter==="all"||state.searchFilter==="albums")sections.push(`<div class="section"><div class="sectionHead"><h2>Albums</h2><span>${fa.length}</span></div>${fa.length?'<div class="grid">'+fa.map(albumCard).join("")+'</div>':empty("No albums found","Try another search.")}</div>`);
-    if(state.searchFilter==="all"||state.searchFilter==="artists")sections.push(`<div class="section"><div class="sectionHead"><h2>Artists</h2><span>${fr.length}</span></div>${fr.length?'<div class="viewGrid">'+fr.map(artistCard).join("")+'</div>':empty("No artists found","Try another search.")}</div>`);
-    return sections.join("");
-  }
-
-  function librarySorted(){
-    const arr=[...state.tracks];
-    const dir=state.librarySortDir==="asc"?1:-1;
-    const key=t=>state.librarySort==="title"?t.title:state.librarySort==="artist"?artistName(t):state.librarySort==="album"?albumName(t):t.addedAt||0;
-    return arr.sort((a,b)=>String(key(a)).localeCompare(String(key(b)),undefined,{numeric:true})*dir);
-  }
-  function renderLibrary(){
-    const mode=normalizeViewMode(state.viewModes?.songs||"list");
-    const tracks=sortedTrackTableTracks(state.tracks,"library","title");
-    const body=tracks.length?(mode==="list"?'<div class="tableWrap">'+trackTable(tracks,false,"library","title")+'</div>':localifyPagedHtml(tracks,trackCard,"songs","catalogGrid catalog-songs mode-"+mode)):empty("Your library is empty xD","Use Add music or drag audio files into the Home screen.");
-    $("#content").innerHTML='<div class="sectionHead"><div><h2 class="viewTitle">Songs</h2><span>'+state.tracks.length+' songs · '+Object.keys(state.analytics?.completed||{}).filter(id=>state.analytics.completed[id]===true&&trackById(id)).length+'/'+state.tracks.length+' completed ✓</span></div><div class="sectionHeadActions">'+viewModeToolbar("songs",mode)+'</div></div>'+body;
-    if(mode==="list")bindTrackTable();else bindCards();
-  }
-  function renderAlbums(){
-    const mode=normalizeViewMode(state.viewModes?.albums||"large");
-    const items=albumList();
-    const body=items.length?'<div class="'+catalogModeClass("albums",mode)+'">'+items.map(albumCard).join("")+'</div>':empty("No albums yet","Create your first album, then add the songs to it.");
-    $("#content").innerHTML='<div class="sectionHead"><div><h2 class="viewTitle">Albums</h2><div class="subtle">Create an album first, then add songs. New songs inherit its artist, artwork and credits by default.</div></div><div class="sectionHeadActions"><span class="albumCount" title="Albums in your library">'+state.albums.length+'</span><button class="secondary iconOnlyAction" id="albumsTrash" title="Album cleanup options" aria-label="Album cleanup options">'+uiIcon("trash")+'</button><button class="primary iconOnlyCreate" id="newAlbum" title="Create album" aria-label="Create album">'+uiIcon("plus")+'</button>'+viewModeToolbar("albums",mode)+'</div></div>'+body;
-    $("#newAlbum").onclick=()=>editAlbum(null);
-    $("#albumsTrash").onclick=()=>openCatalogCleanup("albums");
-    bindAlbumCards();
-  }
-  function renderArtists(){
-    const mode=normalizeViewMode(state.viewModes?.artists||"large");
-    const items=artistList();
-    const body=items.length?'<div class="'+catalogModeClass("artists",mode)+'">'+items.map(artistCard).join("")+'</div>':empty("No artists","Create an artist or import music to build your artist index.");
-    $("#content").innerHTML='<div class="sectionHead"><div><h2 class="viewTitle">Artists</h2><div class="subtle">Idk what to say here, Hi.</div></div><div class="sectionHeadActions"><button class="secondary iconOnlyAction" id="artistsTrash" title="Artist cleanup options" aria-label="Artist cleanup options">'+uiIcon("trash")+'</button><button class="primary iconOnlyCreate" id="newArtist" title="Create artist" aria-label="Create artist">'+uiIcon("plus")+'</button>'+viewModeToolbar("artists",mode)+'</div></div>'+body;
-    $("#newArtist").onclick=()=>editArtist(null);
-    $("#artistsTrash").onclick=()=>openCatalogCleanup("artists");
-    // Use the all-elements selector here. $() returns only one element.
-    $$(".artist-open").forEach(card=>card.addEventListener("click",ev=>{
-      if(ev.target.closest(".artist-select-box"))return;
-      showArtist(card.dataset.id);
-    }));
-    $$(".artist-select-box input").forEach(input=>{
-      input.addEventListener("click",ev=>ev.stopPropagation());
-      input.addEventListener("change",()=>{
-        state.selectedArtists=state.selectedArtists||[];
-        const id=input.dataset.artistSelect;
-        if(input.checked){if(!state.selectedArtists.includes(id))state.selectedArtists.push(id)}
-        else state.selectedArtists=state.selectedArtists.filter(x=>x!==id);
-        renderArtists();
-      });
-    });
-    const selected=(state.selectedArtists||[]).filter(id=>artistById(id));
-    if(selected.length){
-      const bar=document.createElement("div");
-      bar.className="selectionBar artistSelectionBar";
-      bar.innerHTML='<strong>'+selected.length+' selected</strong><button class="secondary small" id="artistBulkEdit">Edit selected</button><button class="secondary small" id="artistBulkClear">Clear selection</button>';
-      $("#content").insertBefore(bar,$("#content").children[1]||null);
-      $("#artistBulkEdit").onclick=()=>bulkEditArtists(selected);
-      $("#artistBulkClear").onclick=()=>{state.selectedArtists=[];renderArtists()};
-    }
-  }
-  function renderPlaylists(){
-    const mode=normalizeViewMode(state.viewModes?.playlists||"large");
-    const items=sortCatalogItems("playlists",state.playlists,p=>p.name);
-    const body=items.length?localifyPagedHtml(items,playlistCard,"playlists",catalogModeClass("playlists",mode)):empty("Make your first playlist","Create a playlist, then add tracks from the song menus or playlist page.");
-    $("#content").innerHTML='<div class="sectionHead"><div><h2 class="viewTitle">Playlists</h2><div class="subtle">Ur local playlist to save songs to.</div></div><div class="sectionHeadActions">'+'<button class="primary iconOnlyCreate" id="newPlaylist" title="New playlist" aria-label="New playlist">'+uiIcon("plus")+'</button>'+viewModeToolbar("playlists",mode)+'</div></div>'+body;
-    $("#newPlaylist").onclick=()=>editPlaylist(null);$$(".playlist-open").forEach(e=>{const open=()=>showPlaylist(e.dataset.id);e.addEventListener("click",open);e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();open()}})});
-  }
-  function renderFolders(){
-    const folders=sortCatalogItems("folders",state.folders||[],f=>f.name);
-    const mode=normalizeViewMode(state.viewModes?.folders||"large");
+    const folders=sortCatalogItems("folders",state.folders||[],f=>f.name),mode=normalizeViewMode(state.viewModes?.folders||"large");
     const body=folders.length?'<div class="'+catalogModeClass("folders",mode)+'">'+folders.map(folderCard).join("")+'</div>':empty("No folders yet","Create a folder and add anything from your Localify library.");
-    $("#content").innerHTML='<div class="sectionHead"><div><h2 class="viewTitle">Folders</h2><div class="subtle">Organize albums, songs, artists and playlists into folders.</div></div><div class="sectionHeadActions">'+'<button class="primary iconOnlyCreate" id="newFolder" type="button" title="Create folder" aria-label="Create folder">'+uiIcon("plus")+'</button>'+viewModeToolbar("folders",mode)+'</div></div>'+body;
-    $("#newFolder").onclick=()=>openFolderEditor();
-    $$(".folderCard").forEach(el=>el.onclick=()=>showFolder(el.dataset.folderId));
+    $("#content").innerHTML='<div class="sectionHead"><div><h2 class="viewTitle">Folders</h2><div class="subtle">Organize albums, songs, artists and playlists into folders.</div></div><div class="sectionHeadActions">'+catalogSortButton("folders")+'<button class="primary iconOnlyCreate" id="newFolder" type="button" title="Create folder" aria-label="Create folder">'+uiIcon("plus")+'</button>'+viewModeToolbar("folders",mode)+'</div></div>'+body;
+    $("#newFolder").onclick=()=>openFolderEditor();$$(".folderCard").forEach(el=>el.onclick=()=>showFolder(el.dataset.folderId));
   }
-
-
   function bindDragOrder(root,selector,orderedIds,onReorder){
     if(!root||!orderedIds?.length)return;
     let draggedId=null;
@@ -4401,11 +4198,11 @@ function editLocalProfile(){
 
   async function bulkEdit(tracks){
     if(!tracks.length)return;
-    const m=setModal(`<div class="modalHead"><h2>Edit ${tracks.length} songs</h2><button class="circle iconOnly" id="closeModal" title="Close" aria-label="Close">${uiIcon("close")}</button></div><div class="help">Editing ${tracks.length} selected songs. Turn on a field to apply it; fields left off stay unchanged. Choosing artwork automatically enables artwork replacement.</div><div class="formGrid" style="margin-top:16px"><div class="field full"><label class="bulkFieldToggle"><input id="applyArtist" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set artists</span></label>${artistPickerHtml("bulkArtists",[])} </div><div class="field full"><label class="bulkFieldToggle"><input id="applyAlbum" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set album</span></label><select id="bulkAlbum"><option value="">None</option>${albumOptions()}</select></div><div class="field full"><label class="bulkFieldToggle"><input id="applyAlbumArtist" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set album artists</span></label>${artistPickerHtml("bulkAlbumArtists",[])}</div><div class="field"><label class="bulkFieldToggle"><input id="applyGenre" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set genre</span></label><input id="bulkGenre"></div><div class="field"><label class="bulkFieldToggle"><input id="applyYear" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set year</span></label><input id="bulkYear"></div><div class="field"><label class="bulkFieldToggle"><input id="applyExplicit" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Explicit</span></label><select id="bulkExplicit">${yesNoOptions("keep")}</select></div><div class="field full"><label class="bulkFieldToggle"><input id="applyCover" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Apply same artwork</span></label><div><button class="secondary" id="bulkCoverBtn">Choose artwork</button><span class="help" id="bulkCoverState" style="margin-left:8px">No artwork selected</span></div></div></div><div class="modalFoot"><button class="secondary" id="bulkCancel">Cancel</button><button class="primary" id="bulkSave">Apply changes</button></div>`,{large:true});
+    const m=setModal(`<div class="modalHead"><h2>Edit ${tracks.length} songs</h2><button class="circle iconOnly" id="closeModal" title="Close" aria-label="Close">${uiIcon("close")}</button></div><div class="help">Editing ${tracks.length} selected songs. Turn on a field to apply it; fields left off stay unchanged. Choosing artwork automatically enables artwork replacement.</div><div class="formGrid" style="margin-top:16px"><div class="field full"><label class="bulkFieldToggle"><input id="applyArtist" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set artists</span></label>${artistPickerHtml("bulkArtists",[])}<label class="bulkFieldToggle" style="margin-top:7px"><input id="addArtists" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Add selected artists to each song</span></label> </div><div class="field full"><label class="bulkFieldToggle"><input id="applyAlbum" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set album</span></label><select id="bulkAlbum"><option value="">None</option>${albumOptions()}</select></div><div class="field full"><label class="bulkFieldToggle"><input id="applyAlbumArtist" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set album artists</span></label>${artistPickerHtml("bulkAlbumArtists",[])}</div><div class="field"><label class="bulkFieldToggle"><input id="applyGenre" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set genre</span></label><input id="bulkGenre"></div><div class="field"><label class="bulkFieldToggle"><input id="applyYear" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Set year</span></label><input id="bulkYear"></div><div class="field"><label class="bulkFieldToggle"><input id="applyExplicit" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Explicit</span></label><select id="bulkExplicit">${yesNoOptions("keep")}</select></div><div class="field full"><label class="bulkFieldToggle"><input id="applyCover" type="checkbox"><span class="bulkToggleDot">${uiIcon("check")}</span><span>Apply same artwork</span></label><div><button class="secondary" id="bulkCoverBtn">Choose artwork</button><span class="help" id="bulkCoverState" style="margin-left:8px">No artwork selected</span></div></div></div><div class="modalFoot"><button class="secondary" id="bulkCancel">Cancel</button><button class="primary" id="bulkSave">Apply changes</button></div>`,{large:true});
     bindModalDirty();let cover=null;$("#closeModal").onclick=()=>closeModal();$("#bulkCancel").onclick=()=>closeModal();$("#bulkCoverBtn").onclick=()=>imagePicker(null,d=>{cover=d;$("#bulkCoverState").textContent=d?"Artwork selected":"No artwork selected";if(d)$("#applyCover").checked=true;markDirty()});
     $("#bulkSave").onclick=async()=>{
-      const bulkArtistIds=$("#applyArtist").checked?readArtistPicker("bulkArtists"):null;const bulkAlbumArtistIds=$("#applyAlbumArtist").checked?readArtistPicker("bulkAlbumArtists"):null;
-      for(const t of tracks){const applyAlbum=$("#applyAlbum").checked;const album=applyAlbum?albumById($("#bulkAlbum").value):null;if(bulkArtistIds){applyArtistIds(t,bulkArtistIds);t.artist=namesOfIds(bulkArtistIds).join(", ")||NONE_LABEL}if(applyAlbum){t.albumId=album?.id||null;t.album=album?.title||NONE_LABEL;if(album&&!t.cover&&album.cover)t.cover=album.cover;applyAlbumArtistIds(t,album?artistIdsForAlbum(album):[]);t.albumArtist=namesOfIds(t.albumArtistIds).join(", ")||NONE_LABEL;if(album&&!artistIdsForTrack(t).length){applyArtistIds(t,artistIdsForAlbum(album));t.artist=namesOfIds(artistIdsForTrack(t)).join(", ")||NONE_LABEL}}if(bulkAlbumArtistIds){applyAlbumArtistIds(t,bulkAlbumArtistIds);t.albumArtist=namesOfIds(bulkAlbumArtistIds).join(", ")||NONE_LABEL}if($("#applyGenre").checked)t.genre=$("#bulkGenre").value;if($("#applyYear").checked)t.year=$("#bulkYear").value;if($("#applyExplicit").checked){const v=$("#bulkExplicit").value;if(v==="yes")t.explicit=true;if(v==="no")t.explicit=false}if($("#applyCover").checked&&cover){t.cover=cover;t.coverOverride=true}}
+      const bulkArtistIds=$("#applyArtist").checked?readArtistPicker("bulkArtists"):null;const addArtistIds=$("#addArtists")?.checked?readArtistPicker("bulkArtists"):null;const bulkAlbumArtistIds=$("#applyAlbumArtist").checked?readArtistPicker("bulkAlbumArtists"):null;
+      for(const t of tracks){const applyAlbum=$("#applyAlbum").checked;const album=applyAlbum?albumById($("#bulkAlbum").value):null;if(bulkArtistIds){applyArtistIds(t,bulkArtistIds);t.artist=namesOfIds(bulkArtistIds).join(", ")||NONE_LABEL}if(addArtistIds){const existing=artistIdsForTrack(t);const legacy=artistNamesForTrack(t).filter(n=>n&&n!==NONE_LABEL).map(n=>state.artists.find(a=>artistDisplayName(a).toLocaleLowerCase()===String(n).toLocaleLowerCase())?.id).filter(Boolean);const merged=[...new Set([...existing,...legacy,...addArtistIds])];applyArtistIds(t,merged);t.artist=namesOfIds(merged).join(", ")||NONE_LABEL}if(applyAlbum){t.albumId=album?.id||null;t.album=album?.title||NONE_LABEL;if(album&&!t.cover&&album.cover)t.cover=album.cover;applyAlbumArtistIds(t,album?artistIdsForAlbum(album):[]);t.albumArtist=namesOfIds(t.albumArtistIds).join(", ")||NONE_LABEL;if(album&&!artistIdsForTrack(t).length){applyArtistIds(t,artistIdsForAlbum(album));t.artist=namesOfIds(artistIdsForTrack(t)).join(", ")||NONE_LABEL}}if(bulkAlbumArtistIds){applyAlbumArtistIds(t,bulkAlbumArtistIds);t.albumArtist=namesOfIds(bulkAlbumArtistIds).join(", ")||NONE_LABEL}if($("#applyGenre").checked)t.genre=$("#bulkGenre").value;if($("#applyYear").checked)t.year=$("#bulkYear").value;if($("#applyExplicit").checked){const v=$("#bulkExplicit").value;if(v==="yes")t.explicit=true;if(v==="no")t.explicit=false}if($("#applyCover").checked&&cover){t.cover=cover;t.coverOverride=true}}
       await save();state.selected=[];closeModal(true);renderCurrentViewWithoutScroll();toast("Bulk changes applied.");
     };
   }
