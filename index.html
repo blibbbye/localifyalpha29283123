@@ -1224,7 +1224,7 @@ button.circle{
   }
   function trackById(id){return __ensureLocalifyLookup().tracks.get(id)}
   function artistById(id){return __ensureLocalifyLookup().artists.get(id)}
-  function albumById(id){return __ensureLocalifyLookup().albums.get(id)}
+  function albumById(id){if(id===null||id===undefined||id==="")return null;const map=__ensureLocalifyLookup().albums;return map.get(id)||map.get(String(id))||[...map.values()].find(a=>String(a.id)===String(id))||null}
   function playlistById(id){const map=__ensureLocalifyLookup().playlists;return map.get(id)||map.get(String(id))||[...map.values()].find(p=>String(p.id)===String(id))||null}
   let __localifyDerived=null;
   function __prepareLocalifyDerived(){
@@ -4294,7 +4294,7 @@ function editLocalProfile(){
     });
   }
   function syncArtistText(obj,ids){const names=namesOfIds(ids);obj.artist=names.join(", ")||NONE_LABEL;obj.artistId=ids[0]||null;obj.artistIds=[...ids];}
-  function albumOptions(selected=""){return albumList().map(a=>`<option value="${a.id}" ${a.id===selected?"selected":""}>${esc(a.title)} — ${esc(artistNamesForAlbum(a).join(", ")||NONE_LABEL)}</option>`).join("")}
+  function albumOptions(selected=""){return albumList().map(a=>`<option value="${a.id}" ${String(a.id)===String(selected)?"selected":""}>${esc(a.title)} — ${esc(artistNamesForAlbum(a).join(", ")||NONE_LABEL)}</option>`).join("")}
   function yesNoOptions(value){return `<option value="keep" ${value==="keep"?"selected":""}>Keep existing</option><option value="yes" ${value==="yes"?"selected":""}>Yes</option><option value="no" ${value==="no"?"selected":""}>No</option>`}
 
   function editTrack(id){
@@ -4330,7 +4330,7 @@ function editLocalProfile(){
     $("#songAlbum").onchange=()=>{const a=albumById($("#songAlbum").value);if(a){const ids=artistIdsForAlbum(a);setArtistPickerSelection("songArtists",ids);if(!coverWasChosen&&!t.coverOverride){const artistCover=ids.map(id=>artistById(id)?.image).find(Boolean);newCover=a.cover||artistCover||null;updateSongCoverPreview()}}};
     $("#saveEdit").onclick=async()=>{
       const artistIds=readArtistPicker("songArtists"),album=albumById($("#songAlbum").value);
-      const albumChanged=t.albumId!==(album?.id||null);
+      const albumChanged=String(t.albumId??"")!==String(album?.id??"");
       t.title=$("#songTitle").value.trim()||t.title;applyArtistIds(t,artistIds);t.artist=namesOfIds(artistIds).join(", ")||NONE_LABEL;t.discordCoverUrl=String($("#songDiscordCover")?.value||"").trim();t.albumId=album?.id||null;t.album=album?.title||NONE_LABEL;applyAlbumArtistIds(t,album?artistIdsForAlbum(album):[]);t.albumArtist=namesOfIds(t.albumArtistIds).join(", ")||NONE_LABEL;t.year=$("#songYear").value;t.genre=$("#songGenre").value;t.track=$("#songTrack").value||null;t.disc=$("#songDisc").value||null;t.explicit=$("#songExplicit").checked;t.lyrics=$("#songLyrics").value;
       if(coverWasChosen){t.cover=newCover;t.coverOverride=!!newCover}
       else if(!t.coverOverride&&(album?.cover||albumChanged))t.cover=album?.cover||null;
