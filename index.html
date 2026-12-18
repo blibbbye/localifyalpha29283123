@@ -896,7 +896,10 @@ main{min-width:0;min-height:0}
   .customThemeColorRow>div{display:grid;grid-template-columns:1fr;gap:5px;min-width:0}
   .customThemeColorRow input[type=text]{width:100%;min-width:0;background:#111820;border:1px solid #303946;border-radius:8px;padding:8px;color:#e5eaf0;font:11px ui-monospace,monospace}
   .customThemeImageRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .customThemeImagePreview{width:100%;height:110px;border:1px solid #303946;border-radius:10px;object-fit:cover;background:#111820}.customThemeMenuActions{display:flex;flex-direction:column;gap:4px}.customThemeMenuActions button{font-size:10px;padding:5px 7px;border-radius:7px;background:#202832;color:#e5eaf0}.customThemeTile{grid-template-columns:minmax(0,1fr) 64px}.customThemeImagePreview{max-width:100%;margin-top:8px}
+  .customThemeImagePreview{width:100%;height:110px;border:1px solid #303946;border-radius:10px;object-fit:cover;background:#111820}body[data-theme^="custom-"] #main{background:transparent!important}
+  body[data-theme^="custom-"] .settingsSection,body[data-theme^="custom-"] .card,body[data-theme^="custom-"] .folderCard,body[data-theme^="custom-"] .tableWrap,body[data-theme^="custom-"] .nowSidebar,body[data-theme^="custom-"] .player{background:color-mix(in srgb,var(--panel) calc(var(--custom-panel-alpha,1)*100%),transparent)!important;backdrop-filter:blur(14px)}
+  body[data-theme^="custom-"] .quickCard,body[data-theme^="custom-"] .heroCard{background:color-mix(in srgb,var(--panel2) calc(var(--custom-panel-alpha,1)*100%),transparent)!important;backdrop-filter:blur(14px)}
+  .customThemeMenuActions{display:flex;flex-direction:column;gap:4px}.customThemeMenuActions button{font-size:10px;padding:5px 7px;border-radius:7px;background:#202832;color:#e5eaf0}.customThemeTile{grid-template-columns:minmax(0,1fr) 64px}.customThemeImagePreview{max-width:100%;margin-top:8px}
   @media(max-width:600px){.customThemeFields{grid-template-columns:1fr}}
 </style>
 <style id="localify-colour-themes">
