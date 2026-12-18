@@ -875,7 +875,7 @@ main{min-width:0;min-height:0}
   .customThemeAdd,.customThemeImport{width:38px;height:38px;border:1px solid #303946;border-radius:11px;background:#111820;color:#e5eaf0;font-size:25px;display:grid;place-items:center;cursor:pointer}
   .customThemeImport svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .customThemeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}
-  .customThemeTile{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 30px;align-items:start;gap:4px;padding:7px;border:1px solid #29313b;border-radius:12px;background:#11171d}
+  .customThemeTile{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:9px;border:1px solid #29313b;border-radius:12px;background:var(--panel)}
   .customThemeTile.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
   .customThemeSelect{min-width:0;text-align:left;background:transparent;border:0;padding:0;color:inherit;cursor:pointer}
   .customThemeSelect .themeSwatch{display:block;width:100%;height:35px;border-radius:8px;margin-bottom:6px}
@@ -899,7 +899,7 @@ main{min-width:0;min-height:0}
   .customThemeImagePreview{width:100%;height:110px;border:1px solid #303946;border-radius:10px;object-fit:cover;background:#111820}body[data-theme^="custom-"] #main{background:transparent!important}
   body[data-theme^="custom-"] .settingsSection,body[data-theme^="custom-"] .card,body[data-theme^="custom-"] .folderCard,body[data-theme^="custom-"] .tableWrap,body[data-theme^="custom-"] .nowSidebar,body[data-theme^="custom-"] .player{background:color-mix(in srgb,var(--panel) var(--custom-panel-alpha,100%),transparent)!important;backdrop-filter:blur(14px)}
   body[data-theme^="custom-"] .quickCard,body[data-theme^="custom-"] .heroCard{background:color-mix(in srgb,var(--panel2) calc(var(--custom-panel-alpha,1)*100%),transparent)!important;backdrop-filter:blur(14px)}
-  .customThemeMenuActions{display:flex;flex-direction:row;justify-content:flex-start;gap:6px;margin-top:7px}.customThemeMenuActions button{width:30px;height:28px;display:grid;place-items:center;font-size:15px;padding:0;border-radius:8px;background:#202832;color:#e5eaf0;border:1px solid #35404c;cursor:pointer}.customThemeMenuActions button:hover{background:#303d4b;border-color:var(--accent)}.customThemeTile{display:block}.customThemeSelect{display:block;width:100%}.customThemeSelect .themeSwatch{height:55px}.customThemeImagePreview{max-width:100%;margin-top:8px}
+  .customThemeMenuActions{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:8px;margin-top:9px}.customThemeMenuActions button{width:34px;height:34px;min-width:34px;display:grid;place-items:center;font-size:15px;font-weight:800;padding:0;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--theme-border);cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.customThemeMenuActions button:hover{background:var(--theme-soft);border-color:var(--accent);transform:translateY(-1px)}.customThemeSelect{display:block;width:100%;padding:0;background:transparent;color:var(--text);text-align:left;border:0}.customThemeSelect .themeSwatch{height:55px}.customThemeImagePreview{max-width:100%;margin-top:8px}
   @media(max-width:600px){.customThemeFields{grid-template-columns:1fr}}
 </style>
 <style id="localify-colour-themes">
@@ -1202,7 +1202,7 @@ button.circle{
   async function chooseTheme(id){
     if(!allLocalifyThemes().some(t=>t.id===id))return;
     state.settings.theme=id;applyTheme();await save();
-    $(".themeChoice").forEach(b=>b.classList.toggle("active",b.dataset.theme===id));
+    $$(".themeChoice").forEach(b=>b.classList.toggle("active",b.dataset.theme===id));
   }
 
   let queueBase=[];
@@ -3801,7 +3801,7 @@ function editLocalProfile(){
           '</section>'+
           '<section class="settingsSection">'+
             '<div class="settingsSectionHead"><div><div class="settingsSectionTitle">Custom themes</div><div class="settingsSectionSub">Create and manage your own Localify themes.</div></div><button type="button" class="primary" id="createCustomTheme">＋</button></div>'+
-            '<div class="customThemeGrid" id="customThemeGrid">'+(state.settings.customThemes||[]).map(t=>'<div class="customThemeTile '+(state.settings.theme===t.id?'active':'')+'"><button type="button" class="customThemeSelect" data-custom-theme="'+esc(t.id)+'"><span class="themeSwatch" style="background:'+esc(t.swatch||"linear-gradient(120deg,#6096c8,#354f78)")+'"></span><strong>'+esc(t.name||"Custom theme")+'</strong></button><div class="customThemeMenuActions"><button type="button" data-edit-theme="'+esc(t.id)+'" title="Edit theme" aria-label="Edit theme">✎</button><button type="button" data-duplicate-theme="'+esc(t.id)+'" title="Duplicate theme" aria-label="Duplicate theme">⧉</button><button type="button" data-remove-theme="'+esc(t.id)+'" title="Delete theme" aria-label="Delete theme">⌫</button></div></div>').join("")+'</div>'+
+            '<div class="customThemeGrid" id="customThemeGrid">'+(state.settings.customThemes||[]).map(t=>'<div class="customThemeTile '+(state.settings.theme===t.id?'active':'')+'"><button type="button" class="customThemeSelect" data-custom-theme="'+esc(t.id)+'"><span class="themeSwatch" style="background:'+esc(t.swatch||"linear-gradient(120deg,#6096c8,#354f78)")+'"></span><strong>'+esc(t.name||"Custom theme")+'</strong></button><div class="customThemeMenuActions"><button type="button" class="secondary" data-edit-theme="'+esc(t.id)+'" title="Edit theme" aria-label="Edit theme">✎</button><button type="button" class="secondary" data-duplicate-theme="'+esc(t.id)+'" title="Duplicate theme" aria-label="Duplicate theme">⧉</button><button type="button" class="secondary" data-remove-theme="'+esc(t.id)+'" title="Delete theme" aria-label="Delete theme">⌫</button></div></div>').join("")+'</div>'+
             '<div id="customThemeEditor"></div>'+
           '</section>'+
           '<section class="settingsSection">'+
@@ -3824,7 +3824,7 @@ function editLocalProfile(){
       '</div>';
     const back=$("#accountSettingsBack");
     if(back)back.onclick=()=>showProfile();
-    $(".themeChoice").forEach(button=>{button.onclick=()=>chooseTheme(button.dataset.theme).then(()=>showAccountSettings())});
+    $$(".themeChoice").forEach(button=>{button.addEventListener("click",()=>chooseTheme(button.dataset.theme).then(()=>showAccountSettings()))});
     bindCustomThemeEditor();
     const discord=$("#accountDiscord");
     if(discord)discord.onchange=async e=>{
