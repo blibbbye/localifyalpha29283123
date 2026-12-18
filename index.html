@@ -897,7 +897,7 @@ main{min-width:0;min-height:0}
   .customThemeColorRow input[type=text]{width:100%;min-width:0;background:#111820;border:1px solid #303946;border-radius:8px;padding:8px;color:#e5eaf0;font:11px ui-monospace,monospace}
   .customThemeImageRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .customThemeImagePreview{width:100%;height:110px;border:1px solid #303946;border-radius:10px;object-fit:cover;background:#111820}body[data-theme^="custom-"] #main{background:transparent!important}
-  body[data-theme^="custom-"] .settingsSection,body[data-theme^="custom-"] .card,body[data-theme^="custom-"] .folderCard,body[data-theme^="custom-"] .tableWrap,body[data-theme^="custom-"] .nowSidebar,body[data-theme^="custom-"] .player{background:color-mix(in srgb,var(--panel) calc(var(--custom-panel-alpha,1)*100%),transparent)!important;backdrop-filter:blur(14px)}
+  body[data-theme^="custom-"] .settingsSection,body[data-theme^="custom-"] .card,body[data-theme^="custom-"] .folderCard,body[data-theme^="custom-"] .tableWrap,body[data-theme^="custom-"] .nowSidebar,body[data-theme^="custom-"] .player{background:color-mix(in srgb,var(--panel) var(--custom-panel-alpha,100%),transparent)!important;backdrop-filter:blur(14px)}
   body[data-theme^="custom-"] .quickCard,body[data-theme^="custom-"] .heroCard{background:color-mix(in srgb,var(--panel2) calc(var(--custom-panel-alpha,1)*100%),transparent)!important;backdrop-filter:blur(14px)}
   .customThemeMenuActions{display:flex;flex-direction:column;gap:4px}.customThemeMenuActions button{font-size:10px;padding:5px 7px;border-radius:7px;background:#202832;color:#e5eaf0}.customThemeTile{grid-template-columns:minmax(0,1fr) 64px}.customThemeImagePreview{max-width:100%;margin-top:8px}
   @media(max-width:600px){.customThemeFields{grid-template-columns:1fr}}
@@ -1195,7 +1195,7 @@ button.circle{
     document.body.style.backgroundSize=t.image?"cover":"";
     document.body.style.backgroundPosition=t.image?"center":"";
     document.body.style.backgroundAttachment=t.image?"fixed":"";
-    document.documentElement.style.setProperty("--custom-panel-alpha",String(Math.max(35,Math.min(100,Number(t.panelOpacity??100)))/100));
+    document.documentElement.style.setProperty("--custom-panel-alpha",String(Math.max(35,Math.min(100,Number(t.panelOpacity??100)))+"%"));
     const main=$("#main");
     if(main){main.style.backgroundImage="";main.style.backgroundSize="";main.style.backgroundPosition="";main.style.backgroundAttachment="";}
   }
@@ -3928,7 +3928,7 @@ function editLocalProfile(){
     if(imageInput)imageInput.onchange=()=>{const file=imageInput.files?.[0];if(!file)return;if(!file.type.startsWith("image/")||file.size>5*1024*1024){toast("Choose an image under 5 MB.");imageInput.value="";return}const reader=new FileReader();reader.onload=async()=>{const custom=state.settings.customThemes.find(t=>t.id===theme.id);if(!custom)return;custom.image=String(reader.result);if(imagePreview){imagePreview.src=custom.image;imagePreview.hidden=false}applyTheme();await save()};reader.readAsDataURL(file)};
     const removeImage=$("#removeThemeImage");if(removeImage)removeImage.onclick=async()=>{const custom=state.settings.customThemes.find(t=>t.id===theme.id);if(custom){delete custom.image;if(imagePreview)imagePreview.hidden=true;applyTheme();await save()}};
     const bgOpacity=$("#customBgOpacity");if(bgOpacity)bgOpacity.oninput=async()=>{const custom=state.settings.customThemes.find(t=>t.id===theme.id);if(custom){custom.backgroundOpacity=Number(bgOpacity.value);$("#customBgOpacityLabel").textContent=bgOpacity.value+"%";applyTheme();await save()}};
-    const panelOpacity=$("#customPanelOpacity");if(panelOpacity)panelOpacity.oninput=async()=>{const custom=state.settings.customThemes.find(t=>t.id===theme.id);if(custom){custom.panelOpacity=Number(panelOpacity.value);$("#customPanelOpacityLabel").textContent=panelOpacity.value+"%";document.documentElement.style.setProperty("--custom-panel-alpha",String(Number(panelOpacity.value)/100));await save()}};
+    const panelOpacity=$("#customPanelOpacity");if(panelOpacity)panelOpacity.oninput=async()=>{const custom=state.settings.customThemes.find(t=>t.id===theme.id);if(custom){custom.panelOpacity=Number(panelOpacity.value);$("#customPanelOpacityLabel").textContent=panelOpacity.value+"%";document.documentElement.style.setProperty("--custom-panel-alpha",String(Number(panelOpacity.value)+"%"));await save()}};
     editor.querySelectorAll("[data-theme-color]").forEach(input=>input.oninput=async()=>{
       if(!isCustom)return;
       const key=input.dataset.themeColor,value=input.value,custom=state.settings.customThemes.find(t=>t.id===theme.id);if(!custom)return;
