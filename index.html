@@ -3775,8 +3775,7 @@ function editLocalProfile(){
 
   function showAccountSettings(){
     closeProfileMenu();
-    // Account settings only exposes built-in preset themes; fall back from any legacy custom theme.
-    if(!localifyThemes.some(t=>t.id===state.settings.theme)){state.settings.theme="blue";applyTheme();save().catch(e=>console.warn("Could not save preset theme fallback",e));}
+    if(!Array.isArray(state.settings.customThemes))state.settings.customThemes=[];
     state.currentView="accountSettings";
     state.detail=null;
     state.selected=[];
@@ -3791,6 +3790,11 @@ function editLocalProfile(){
           '<section class="settingsSection">'+
             '<div class="settingsSectionHead"><div><div class="settingsSectionTitle">Themes</div><div class="settingsSectionSub">Cool themes yw ModMod.</div></div></div>'+
             '<div class="themeGrid">'+localifyThemes.map(t=>'<button type="button" class="themeChoice '+((state.settings.theme||"blue")===t.id?"active":"")+'" data-theme="'+esc(t.id)+'"><div class="themeSwatch" style="background:'+esc(t.swatch)+'"></div><strong>'+esc(t.name)+'</strong><span>'+esc(t.desc||"Theme")+'</span></button>').join("")+'</div>'+
+          '</section>'+
+          '<section class="settingsSection">'+
+            '<div class="settingsSectionHead"><div><div class="settingsSectionTitle">Custom themes</div><div class="settingsSectionSub">Create and manage your own Localify themes.</div></div><button type="button" class="primary" id="createCustomTheme">＋</button></div>'+
+            '<div class="customThemeGrid" id="customThemeGrid">'+(state.settings.customThemes||[]).map(t=>'<div class="customThemeTile '+(state.settings.theme===t.id?'active':'')+'"><button type="button" class="customThemeSelect" data-custom-theme="'+esc(t.id)+'"><span class="themeSwatch" style="background:'+esc(t.swatch||"linear-gradient(120deg,#6096c8,#354f78)")+'"></span><strong>'+esc(t.name||"Custom theme")+'</strong></button><div class="customThemeMenuActions"><button type="button" data-edit-theme="'+esc(t.id)+'">Edit</button><button type="button" data-duplicate-theme="'+esc(t.id)+'">Duplicate</button><button type="button" data-remove-theme="'+esc(t.id)+'">Delete</button></div></div>').join("")+'</div>'+
+            '<div id="customThemeEditor"></div>'+
           '</section>'+
           '<section class="settingsSection">'+
             '<div class="settingsSectionHead"><div><div class="settingsSectionTitle">Discord Rich Presence</div><div class="settingsSectionSub">Connect the Localify Discord Connector and control what appears in Discord.</div></div></div>'+
@@ -3812,7 +3816,8 @@ function editLocalProfile(){
       '</div>';
     const back=$("#accountSettingsBack");
     if(back)back.onclick=()=>showProfile();
-    $$(".themeChoice").forEach(button=>{button.onclick=()=>chooseTheme(button.dataset.theme).then(()=>showAccountSettings())});
+    $(".themeChoice").forEach(button=>{button.onclick=()=>chooseTheme(button.dataset.theme).then(()=>showAccountSettings())});
+    bindCustomThemeEditor();
     const discord=$("#accountDiscord");
     if(discord)discord.onchange=async e=>{
       state.settings.discordPresence=!!e.target.checked;
